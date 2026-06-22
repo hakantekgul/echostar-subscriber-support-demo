@@ -1,0 +1,5 @@
+boto3>=1.34.0
+openinference-instrumentation-bedrock>=0.1.0
+opentelemetry-sdk>=1.24.0
+arize-otel>=0.5.0
+pytest>=8.0.0
