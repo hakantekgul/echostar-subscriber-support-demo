@@ -85,3 +85,20 @@ class TestStreamingRoutingRules:
         assert "specialist_streaming" in streaming_section, (
             "The streaming routing rule must explicitly name 'specialist_streaming'"
         )
+
+    @pytest.mark.parametrize("complaint", STREAMING_COMPLAINTS)
+    def test_account_number_does_not_pull_streaming_complaint_into_billing(self, complaint):
+        """A streaming complaint that mentions an account id must still route to
+        specialist_streaming. Reproduces the trace
+        c51805c405e3f233c82cacd37321df7a regression where the coordinator saw
+        'SLG-884219' and routed to specialist_billing."""
+        rendered = _rendered_prompt(complaint).lower()
+        streaming_idx = rendered.find('"specialist_streaming"')
+        billing_idx = rendered.find('"specialist_billing"')
+        assert streaming_idx != -1, (
+            "Rendered prompt must name specialist_streaming as a routing target"
+        )
+        assert billing_idx == -1 or streaming_idx < billing_idx, (
+            "Rendered prompt must list specialist_streaming as a routing target "
+            "before specialist_billing so the LLM evaluates streaming intent first"
+        )

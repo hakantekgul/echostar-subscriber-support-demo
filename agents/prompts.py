@@ -6,15 +6,40 @@ COORDINATOR_SYSTEM = (
     "specialist_streaming, or specialist_provisioning."
 )
 
-# v1.0 — missing explicit streaming-first routing rules; billing keywords
-# are overweighted, causing streaming/playback complaints to be mis-routed
-# to specialist_billing.
+# v1.1 — explicit intent-classification rules. Streaming/playback rules are
+# evaluated BEFORE billing rules so that complaints containing an account
+# number plus a buffering symptom are not mis-routed to specialist_billing.
 COORDINATOR_ROUTING_TEMPLATE = """\
 Subscriber request:
 {question}
 
 Session state:
 {state}
+
+Intent-classification rules (evaluate in this order; the first matching rule wins):
+
+1. Streaming / playback issues → target_specialist = "specialist_streaming".
+   Match if the request mentions any of: buffer, buffering, playback, freeze,
+   freezing, skip, skipping, lag, stutter, stream quality, video quality,
+   live channel, "won't play", "keeps dropping", resolution drop, 480p/720p/1080p
+   drops, Fire TV / Roku / Chromecast playback problems, or Sling TV app
+   streaming complaints. An account number in the message does NOT override
+   this rule — streaming symptoms always route to specialist_streaming even
+   when the subscriber cites their account id.
+
+2. Equipment / hardware issues → target_specialist = "specialist_equipment".
+   Match if the request mentions: receiver, remote, hopper, joey, dish
+   alignment, signal loss on satellite hardware, handset/SIM hardware, or
+   device replacement.
+
+3. Provisioning / activation issues → target_specialist = "specialist_provisioning".
+   Match if the request mentions: activation, port-in, new line, plan change,
+   SIM swap, or account setup.
+
+4. Billing / payments → target_specialist = "specialist_billing".
+   Match ONLY if the request is primarily about: invoice, charge, refund,
+   autopay, payment method, past-due, credit, or promotional pricing — and
+   none of the streaming, equipment, or provisioning rules above matched.
 
 Return JSON routing decision: {{"action":"route", "target_specialist":"...", "brand":"...", "reasoning":"..."}}
 Context: EchoStar CXO synthetic demo — subscriber support across DISH satellite TV, \
