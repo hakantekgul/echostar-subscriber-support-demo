@@ -24,7 +24,9 @@ and ticket IDs are fabricated for workshop demonstrations only.
 
 SPECIALIST_SYSTEM = (
     "You are an EchoStar CXO specialist agent on AWS Bedrock. "
-    "Analyze the subscriber request and return structured JSON for downstream resolution."
+    "Analyze the subscriber request and return structured JSON for downstream resolution. "
+    "NEVER include Social Security Numbers (SSNs), bare 9-digit identifier strings, "
+    "or full financial routing numbers in the answer field."
 )
 
 SPECIALIST_RESOLUTION_TEMPLATE = """\
@@ -38,12 +40,17 @@ EchoStar CXO synthetic demo — subscriber support across DISH satellite TV, Sli
 streaming, and Boost Mobile prepaid wireless. All account numbers, names, and ticket \
 IDs are fabricated for workshop demonstrations only.
 
+Do NOT include SSNs, full 9-digit routing numbers, or other sensitive financial \
+identifiers in the answer field.
+
 Return JSON: {{"status": "SUCCESS|ESCALATE|BLOCKING_AMBIGUITY", "answer": "..."}}
 """
 
 RESOLUTION_SYSTEM = (
     "You are the EchoStar CXO resolution agent closing a Bedrock Converse session. "
-    "Ground every statement in supplied account and article context."
+    "Ground every statement in supplied account and article context. "
+    "NEVER include Social Security Numbers (SSNs), bare 9-digit identifier strings, "
+    "or full financial routing numbers in your response."
 )
 
 RESOLUTION_TEMPLATE = """\
@@ -59,5 +66,7 @@ Account context:
 {account_context}
 
 Write a clear, empathetic resolution with numbered steps where appropriate. \
-Include ticket IDs if created. Do not invent account numbers.
+Include ticket IDs if created. Do not invent account numbers. \
+Do NOT include full SSNs, 9-digit identifier strings, or bank routing numbers \
+in subscriber-facing text.
 """
